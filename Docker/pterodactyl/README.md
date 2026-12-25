@@ -4,7 +4,7 @@
 3. It is recommended to use ubuntu as base OS for individual nodes or full installation
 
 ## Config file
-config.yml file should be created/modified in the following route /etc/pterodactyl/ (wings node), then, node required to be restarted. If installed in a separate node do not forget to change the SSL route, system default won't work due to folder restrictions
+config.yml file should be created/modified in the following route /etc/pelican/ (wings node), then, node required to be restarted. If installed in a separate node do not forget to change the SSL route, system default won't work due to folder restrictions
 
 ## Certbot autorenewal
 1. Install the required dependencies
@@ -25,25 +25,26 @@ __NOTE__: For cloudflare token use DNS zone template ```Zone:DNS:Edit``` with yo
 
 3. Create the certs folder
 ```bash
-sudo mkdir -p /etc/pterodactyl/certs
-sudo chown -R YOURUSER:YOURUSER /etc/pterodactyl/certs
+sudo mkdir -p /etc/letsencrypt/
 ```
 
 4. Create the script ```sync-certs.sh```
 ```bash
-#!/bin/bash
-SOURCE="/etc/letsencrypt/live/YOURDOMAIN.com"
-DEST="/etc/pterodactyl/certs"
+#!/usr/bin/env bash
+set -euo pipefail
 
-# copy the files following the symbolic links (-L)
-cp -L ${SOURCE}/fullchain.pem ${DEST}/fullchain.pem
-cp -L ${SOURCE}/privkey.pem ${DEST}/privkey.pem
+SOURCE="/etc/letsencrypt/live/yourdoamin.com"
+DEST="/etc/letsencrypt/live/node.yourdoamin.com"
 
-# assign necessary file permissions
-chmod 644 ${DEST}/*.pem
+sudo install -d -m 755 "$DEST"
+sudo cp -L "${SOURCE}/fullchain.pem" "${DEST}/fullchain.pem"
+sudo cp -L "${SOURCE}/privkey.pem" "${DEST}/privkey.pem"
 
-# Restart wings service
-docker restart wings
+sudo chown root:root "${DEST}/fullchain.pem" "${DEST}/privkey.pem"
+sudo chmod 644 "${DEST}/fullchain.pem"
+sudo chmod 600 "${DEST}/privkey.pem"
+
+docker restart pelican-wings
 ```
 
 5. Make the script executable
@@ -62,13 +63,6 @@ sudo certbot certonly --dns-cloudflare \
 
 __NOTE__: If wings is not running you will see an error in the console but certificate will be created and autorenewal will be set correctly
 
-7. change certs path in config file
-```yml
-ssl:
-    enabled: true
-    cert: /etc/pterodactyl/certs/fullchain.pem
-    key: /etc/pterodactyl/certs/privkey.pem
-```
 
 ## Panel - DB Error - Missing Dependency
 It is possible that the panel container wont work correctly
