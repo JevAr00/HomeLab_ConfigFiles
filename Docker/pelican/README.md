@@ -1,10 +1,7 @@
 # Important
-1. If complete installation will be performed in the same node, use de all in one docker file
-2. If panel and wings will be installed in different nodes, traefik configuration file won't work. Wings node will required to create its own SSL certificate to connect properly to the panel. Certbot documentation with cloudflare and autorenewal should be followed
+1. Wings gets its configuration from a node in the Panel. Create a node for this machine in pelican panel, then copy its configuration to /etc/pelican/config.yml
+2. Wings node will required to create its own SSL certificate to connect properly to the panel. Certbot documentation with cloudflare and autorenewal should be followed
 3. It is recommended to use ubuntu as base OS for individual nodes or full installation
-
-## Config file
-config.yml file should be created/modified in the following route /etc/pelican/ (wings node), then, node required to be restarted. If installed in a separate node do not forget to change the SSL route, system default won't work due to folder restrictions
 
 ## Certbot autorenewal
 1. Install the required dependencies
